@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { animate, AnimatePresence, motion } from "framer-motion";
 import { useNavigate, useParams } from "react-router-dom";
+import { Phone, MapPin, Utensils, Wine } from "lucide-react";
 
 import { useDocumentHead } from "../hooks/useDocumentHead";
 import apiClient from "../services/api";
@@ -89,7 +90,6 @@ export const MenuPage = () => {
       try {
         if (import.meta.env.DEV) {
           console.log("Using Mock Data");
-          // Simulate network delay
           await new Promise((resolve) => setTimeout(resolve, 500));
           const { mockHeaderInfo, mockCategories } = await import(
             "../services/mockData"
@@ -125,7 +125,6 @@ export const MenuPage = () => {
       ? categories.find((c) => c.name.en.trim() === categorySlug)
       : categories[0];
 
-    // If slug is invalid or missing, redirect to the first category.
     if (!targetCategory) {
       targetCategory = categories[0];
       if (targetCategory) {
@@ -134,7 +133,6 @@ export const MenuPage = () => {
       return;
     }
 
-    // Now that we have a valid target category, update all state.
     const newSection = targetCategory.section || "food";
     setActiveSection(newSection);
     setLastActiveCategoryIds((prev) => ({
@@ -179,7 +177,6 @@ export const MenuPage = () => {
         await new Promise((resolve) => setTimeout(resolve, 500));
         const { mockItems } = await import("../services/mockData");
 
-        // Simple pagination simulation for mock data
         const allCategoryItems = mockItems[activeCategoryId] || [];
         const currentCount = cache[activeCategoryId]?.items.length || 0;
         newItems = allCategoryItems.slice(
@@ -240,7 +237,6 @@ export const MenuPage = () => {
 
   // Effect 8: Auto-scroll to active category on mount/update
   useEffect(() => {
-    // Skip if this update was triggered by a click we already animated
     if (activeCategoryId === lastClickedCategoryId.current) {
       return;
     }
@@ -273,19 +269,14 @@ export const MenuPage = () => {
   }, [activeCategoryId, filteredCategories]);
 
   const handleSectionChange = (section: "food" | "drinks") => {
-    // Reset the click tracker so that switching sections allows the auto-scroll to happen
-    // even if we are returning to the last clicked category.
     lastClickedCategoryId.current = null;
 
-    // Find the last remembered category for the section we're switching TO.
     const lastId = lastActiveCategoryIds[section];
     const rememberedCategory = categories.find((c) => c.id === lastId);
 
     if (rememberedCategory) {
-      // If we have a memory, go there.
       navigate(`/menu/${rememberedCategory.name.en.trim()}`);
     } else {
-      // Otherwise, find the first available category in that section and go there.
       const firstInCategory = categories.find(
         (c) => (c.section || "food") === section
       );
@@ -351,204 +342,303 @@ export const MenuPage = () => {
 
   if (loadingCategories) {
     return (
-      <div className="bg-stone-100 min-h-screen flex justify-center items-center">
+      <div className="bg-cream-200 min-h-screen flex justify-center items-center">
         <LoadingSpinner />
       </div>
     );
   }
 
   return (
-    <div className="bg-stone-100 min-h-screen font-sans">
-      <header className="p-4 gap-2 text-center bg-white shadow-md flex flex-col items-center">
-        <img src={Logo} alt="Logo" className="w-[144px]" />
-        {headerInfo && (
-          <div className="flex items-center space-x-6 my-4 text-sm text-stone-600">
-            <a
-              href={`tel:${headerInfo.restaurantNumber}`}
-              className="flex items-center space-x-1.5 hover:text-amber-900 hover:underline"
+    <div className="bg-cream-200 min-h-screen font-sans">
+      {/* Elegant Header */}
+      <header className="relative bg-gradient-to-b from-cream-50 via-cream-100 to-cream-200 overflow-hidden">
+        {/* Decorative background elements */}
+        <div className="absolute inset-0 bg-pattern-dots opacity-30" />
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-gradient-radial from-brand-200/30 via-transparent to-transparent" />
+
+        <div className="relative z-10 px-4 pt-8 pb-6">
+          {/* Logo with elegant animation */}
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, ease: "easeOut" }}
+            className="flex justify-center mb-4"
+          >
+            <div className="relative">
+              <div className="absolute inset-0 bg-brand-400/20 rounded-full blur-2xl scale-150" />
+              <img
+                src={Logo}
+                alt="Mal Odmor Restaurant"
+                className="relative w-32 h-32 object-contain drop-shadow-lg"
+              />
+            </div>
+          </motion.div>
+
+          {/* Restaurant info with elegant styling */}
+          {headerInfo && (
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.2 }}
+              className="flex flex-wrap justify-center items-center gap-6 mb-6"
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-4 w-4"
-                viewBox="0 0 20 20"
-                fill="currentColor"
+              <a
+                href={`tel:${headerInfo.restaurantNumber}`}
+                className="group flex items-center gap-2 px-4 py-2 rounded-full bg-white/60 backdrop-blur-sm border border-cream-300/50 shadow-soft-sm hover:shadow-soft hover:bg-white/80 transition-all duration-300"
               >
-                <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" />
-              </svg>
-              <span>{headerInfo.restaurantNumber}</span>
-            </a>
-            <a
-              href="https://maps.app.goo.gl/7ujaxWXpRAUn2sxK7"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center space-x-1.5 hover:text-amber-900 hover:underline"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-4 w-4"
-                viewBox="0 0 20 20"
-                fill="currentColor"
+                <div className="p-1.5 rounded-full bg-espresso-800 text-cream-100 group-hover:bg-brand-600 transition-colors">
+                  <Phone className="w-3.5 h-3.5" />
+                </div>
+                <span className="text-sm font-medium text-espresso-700 group-hover:text-espresso-900">
+                  {headerInfo.restaurantNumber}
+                </span>
+              </a>
+              <a
+                href="https://maps.app.goo.gl/7ujaxWXpRAUn2sxK7"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex items-center gap-2 px-4 py-2 rounded-full bg-white/60 backdrop-blur-sm border border-cream-300/50 shadow-soft-sm hover:shadow-soft hover:bg-white/80 transition-all duration-300"
               >
-                <path
-                  fillRule="evenodd"
-                  d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z"
-                  clipRule="evenodd"
+                <div className="p-1.5 rounded-full bg-espresso-800 text-cream-100 group-hover:bg-terracotta-600 transition-colors">
+                  <MapPin className="w-3.5 h-3.5" />
+                </div>
+                <span className="text-sm font-medium text-espresso-700 group-hover:text-espresso-900">
+                  {uiText.location[lang]}
+                </span>
+              </a>
+            </motion.div>
+          )}
+
+          {/* Language Selector - Elegant pill style */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.5, delay: 0.3 }}
+            className="flex justify-center gap-2 mb-6"
+          >
+            <div className="flex items-center gap-1 p-1 bg-white/50 backdrop-blur-sm rounded-full border border-cream-300/50 shadow-soft-xs">
+              <button
+                onClick={() => setLang("mk")}
+                className={`relative p-1.5 rounded-full transition-all duration-300 ${
+                  lang === "mk"
+                    ? "bg-white shadow-soft-sm ring-2 ring-brand-500/50"
+                    : "hover:bg-white/50"
+                }`}
+              >
+                <img
+                  src={MacedoniaFlag}
+                  alt="Macedonian"
+                  className="w-6 h-6 rounded-full object-cover"
                 />
-              </svg>
-              <span>{uiText.location[lang]}</span>
-            </a>
-          </div>
-        )}
-        <div className="mt-2 flex justify-center space-x-2">
-          <button
-            onClick={() => setLang("mk")}
-            className={`p-1.5 rounded-full transition-all ${
-              lang === "mk"
-                ? "ring-2 ring-offset-2 ring-amber-900"
-                : "bg-stone-200"
-            }`}
+              </button>
+              <button
+                onClick={() => setLang("en")}
+                className={`relative p-1.5 rounded-full transition-all duration-300 ${
+                  lang === "en"
+                    ? "bg-white shadow-soft-sm ring-2 ring-brand-500/50"
+                    : "hover:bg-white/50"
+                }`}
+              >
+                <img
+                  src={UKFlag}
+                  alt="English"
+                  className="w-6 h-6 rounded-full object-cover"
+                />
+              </button>
+            </div>
+          </motion.div>
+
+          {/* Menu Title with decorative elements */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.4 }}
+            className="text-center"
           >
-            <img
-              src={MacedoniaFlag}
-              alt="Macedonian Flag"
-              className="w-6 h-6 rounded-full"
-            />
-          </button>
-          <button
-            onClick={() => setLang("en")}
-            className={`p-1.5 rounded-full transition-all ${
-              lang === "en"
-                ? "ring-2 ring-offset-2 ring-amber-900"
-                : "bg-stone-200"
-            }`}
-          >
-            <img src={UKFlag} alt="UK Flag" className="w-6 h-6 rounded-full" />
-          </button>
+            <div className="divider-ornament mb-4 max-w-xs mx-auto">
+              <span className="text-brand-500 text-lg">✦</span>
+            </div>
+            <h1 className="text-display-sm md:text-display-md font-bold text-espresso-900 tracking-tight">
+              {uiText.ourMenu[lang]}
+            </h1>
+            <div className="mt-4 flex justify-center">
+              <div className="ornament" />
+            </div>
+          </motion.div>
         </div>
-        <h1 className="text-4xl font-bold">{uiText.ourMenu[lang]}</h1>
       </header>
 
-      <nav className="sticky top-0 bg-wood-grain-light shadow-sm z-10">
-        {/* Section Picker */}
-        <div className="flex justify-center space-x-4 p-4 border-b border-amber-200">
-          {(["food", "drinks"] as const).map((section) => (
-            <button
-              key={section}
-              onClick={() => handleSectionChange(section)}
-              className={`px-6 py-2 rounded-xl font-bold text-lg transition-all whitespace-nowrap border-2 ${
-                activeSection === section
-                  ? "bg-amber-900 text-amber-50 border-amber-950 shadow-md transform scale-105"
-                  : "bg-stone-100 text-amber-900 border-stone-300 hover:bg-stone-200 hover:border-amber-900/30"
-              }`}
-            >
-              {sectionText[section][lang]}
-            </button>
-          ))}
+      {/* Navigation - Sticky with glass effect */}
+      <nav className="sticky top-0 z-20 bg-cream-100/95 backdrop-blur-md border-b border-cream-300/50 shadow-soft">
+        {/* Section Picker - Food / Drinks */}
+        <div className="flex justify-center gap-3 px-4 py-4 border-b border-cream-200/50">
+          {(["food", "drinks"] as const).map((section) => {
+            const isActive = activeSection === section;
+            const Icon = section === "food" ? Utensils : Wine;
+
+            return (
+              <motion.button
+                key={section}
+                onClick={() => handleSectionChange(section)}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                className={`
+                  relative flex items-center gap-2 px-6 py-2.5 rounded-xl font-semibold text-base
+                  transition-all duration-300 overflow-hidden
+                  ${isActive
+                    ? "bg-gradient-to-r from-espresso-800 to-espresso-900 text-cream-100 shadow-soft-md"
+                    : "bg-white text-espresso-700 border-2 border-cream-300 hover:border-espresso-300 hover:bg-cream-50"
+                  }
+                `}
+              >
+                {isActive && (
+                  <motion.div
+                    layoutId="sectionHighlight"
+                    className="absolute inset-0 bg-gradient-to-r from-espresso-800 to-espresso-900"
+                    initial={false}
+                    transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                  />
+                )}
+                <span className="relative flex items-center gap-2">
+                  <Icon className="w-4 h-4" />
+                  {sectionText[section][lang]}
+                </span>
+              </motion.button>
+            );
+          })}
         </div>
 
-        {/* Category Picker - now uses filteredCategories */}
+        {/* Category Pills - Horizontal scroll */}
         <div className="relative">
-          {" "}
+          <div className="absolute left-0 top-0 bottom-0 w-8 bg-gradient-to-r from-cream-100/95 to-transparent z-10 pointer-events-none" />
+          <div className="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-cream-100/95 to-transparent z-10 pointer-events-none" />
+
           <div
             ref={navContainerRef}
-            className={`flex space-x-4 p-4 overflow-x-auto no-scrollbar bg-wood-grain-light ${
+            className={`flex gap-2 px-4 py-3 overflow-x-auto no-scrollbar scroll-smooth ${
               filteredCategories.length <= 2
                 ? "justify-center"
                 : "justify-start sm:justify-center"
             }`}
           >
-            {filteredCategories.map((category) => (
-              <motion.button
-                whileTap={{ scale: 0.95 }}
-                key={category.id}
-                data-id={category.id}
-                onClick={(e) => handleCategoryClick(category, e)}
-                className={`px-4 py-2 rounded-lg font-semibold transition-all whitespace-nowrap border flex-shrink-0 ${
-                  activeCategoryId === category.id
-                    ? "bg-amber-800 text-amber-50 border-amber-900 shadow-sm"
-                    : "bg-[#fcfaf8] text-stone-700 border-stone-300 hover:border-amber-700/50 hover:bg-stone-50"
-                }`}
-              >
-                {category.name[lang]}
-              </motion.button>
-            ))}
+            {filteredCategories.map((category) => {
+              const isActive = activeCategoryId === category.id;
+
+              return (
+                <motion.button
+                  whileTap={{ scale: 0.95 }}
+                  key={category.id}
+                  data-id={category.id}
+                  onClick={(e) => handleCategoryClick(category, e)}
+                  className={`
+                    relative px-4 py-2 rounded-full font-medium text-sm whitespace-nowrap
+                    transition-all duration-300 flex-shrink-0
+                    ${isActive
+                      ? "bg-brand-500 text-espresso-950 shadow-glow-amber"
+                      : "bg-white text-espresso-600 border border-cream-300 hover:border-brand-400 hover:bg-brand-50"
+                    }
+                  `}
+                >
+                  {category.name[lang]}
+                </motion.button>
+              );
+            })}
           </div>
         </div>
       </nav>
 
-      <main className="p-4 sm:p-6 lg:p-8">
+      {/* Main Content */}
+      <main className="px-4 py-8 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         {loadingItems && activeItems.length === 0 ? (
-          <div className="flex justify-center items-center h-full">
+          <div className="flex justify-center items-center min-h-[400px]">
             <LoadingSpinner />
           </div>
         ) : (
           <div>
+            {/* Category Title */}
             {activeCategoryId && (
-              <h2 className="text-3xl font-bold text-center text-amber-900 mb-8">
-                {
-                  categories.find(
-                    (category) => category.id === activeCategoryId
-                  )?.name[lang]
-                }
-              </h2>
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                key={activeCategoryId}
+                className="text-center mb-10"
+              >
+                <h2 className="text-2xl md:text-3xl font-bold text-espresso-900 mb-2">
+                  {categories.find((c) => c.id === activeCategoryId)?.name[lang]}
+                </h2>
+                <div className="ornament-sm mx-auto" />
+              </motion.div>
             )}
-            <motion.div
-              className="flex flex-wrap justify-center gap-6"
-            >
+
+            {/* Menu Items Grid */}
+            <motion.div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
               <AnimatePresence mode="popLayout">
                 {activeItems.map((item, index) => (
                   <motion.div
-                    initial={{ opacity: 0, y: 20 }}
+                    initial={{ opacity: 0, y: 30 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.9 }}
-                    transition={{ duration: 0.3, delay: index * 0.05 }}
+                    exit={{ opacity: 0, scale: 0.95 }}
+                    transition={{
+                      duration: 0.4,
+                      delay: index * 0.05,
+                      ease: [0.25, 0.46, 0.45, 0.94]
+                    }}
                     key={item.id}
-                    className="w-full sm:w-[calc(50%-1.5rem)] lg:w-[calc(33.33%-1.5rem)] xl:w-[calc(25%-1.5rem)] bg-white rounded-lg shadow-md shadow-stone-600/50 overflow-hidden flex flex-col"
+                    className="group card card-hover overflow-hidden"
                   >
-                  <img
-                    src={
-                      item.imageUrl
-                        ? getResizedImageUrl(item.imageUrl) ??
-                          PLACEHOLDER_IMAGE_URL
-                        : PLACEHOLDER_IMAGE_URL
-                    }
-                    alt={item.name[lang]}
-                    className="w-full h-48 object-cover"
-                  />
-                  <div className="p-4 flex-grow flex flex-col bg-wood-grain-light">
-                    <h3 className="text-xl font-bold text-amber-900">
-                      {item.name[lang]}
-                    </h3>
-                    <p className="text-amber-900 mt-2 flex-grow">
-                      {item.description[lang]}
-                    </p>
-                    <div className="flex justify-between items-center mt-4">
-                      <div className="flex flex-row items-center gap-6">
-                        <p className="font-bold text-lg text-amber-900">
+                    {/* Image Container */}
+                    <div className="relative aspect-[4/3] overflow-hidden bg-cream-200">
+                      <img
+                        src={
+                          item.imageUrl
+                            ? getResizedImageUrl(item.imageUrl) ??
+                              PLACEHOLDER_IMAGE_URL
+                            : PLACEHOLDER_IMAGE_URL
+                        }
+                        alt={item.name[lang]}
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                      {/* Gradient overlay */}
+                      <div className="absolute inset-0 bg-gradient-to-t from-espresso-950/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+
+                      {/* Price badge */}
+                      <div className="absolute top-3 right-3 px-3 py-1.5 rounded-full bg-white/90 backdrop-blur-sm shadow-soft-sm">
+                        <span className="font-bold text-espresso-900 text-sm">
                           {item.price} ден
-                        </p>
-                        {/* Render allergen icons if they exist */}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Content */}
+                    <div className="p-5 bg-gradient-to-b from-white to-cream-50">
+                      <h3 className="text-lg font-bold text-espresso-900 mb-2 line-clamp-1">
+                        {item.name[lang]}
+                      </h3>
+
+                      <p className="text-sm text-espresso-600 mb-4 line-clamp-2 min-h-[2.5rem]">
+                        {item.description[lang]}
+                      </p>
+
+                      {/* Footer: Allergens + Add Button */}
+                      <div className="flex items-center justify-between gap-3">
+                        {/* Allergens */}
                         {item.allergens && item.allergens.length > 0 && (
-                          <div className="flex items-center gap-1.5 mt-2">
+                          <div className="flex items-center gap-1.5 flex-wrap">
                             {item.allergens.map((allergenId) => {
                               const allergen = ALLERGENS_MAP[allergenId];
-                              // If for some reason the allergen isn't in our config, skip it
                               if (!allergen) return null;
 
-                              const { Icon, name, badgeColor, textColor } =
-                                allergen;
+                              const { Icon, name, badgeColor, textColor } = allergen;
 
-                              // We use a "group" for the tooltip hover effect
                               return (
                                 <div
                                   key={allergenId}
-                                  className="relative group flex justify-center"
+                                  className="relative group/allergen"
                                 >
-                                  {/* The colored circle badge - NOW WITH INLINE STYLES */}
                                   <div
-                                    className="w-6 h-6 rounded-full flex items-center justify-center"
+                                    className="w-7 h-7 rounded-full flex items-center justify-center shadow-soft-xs transition-transform hover:scale-110"
                                     style={{ backgroundColor: badgeColor }}
-                                    title={name[lang]} // Fallback for mobile
+                                    title={name[lang]}
                                   >
                                     <Icon
                                       className="w-4 h-4"
@@ -556,79 +646,83 @@ export const MenuPage = () => {
                                     />
                                   </div>
 
-                                  {/* The Tooltip (visible on hover) - no changes here */}
-                                  <div className="absolute bottom-full mb-2 w-max px-2 py-1 text-xs font-semibold text-white bg-gray-900 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
+                                  {/* Tooltip */}
+                                  <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1 text-xs font-medium text-white bg-espresso-900 rounded-lg opacity-0 group-hover/allergen:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10 shadow-soft-md">
                                     {name[lang]}
-                                    {/* Tooltip Arrow */}
-                                    <svg
-                                      className="absolute text-gray-900 h-2 w-full left-0 top-full"
-                                      x="0px"
-                                      y="0px"
-                                      viewBox="0 0 255 255"
-                                      xmlSpace="preserve"
-                                    >
-                                      <polygon
-                                        className="fill-current"
-                                        points="0,0 127.5,127.5 255,0"
-                                      />
-                                    </svg>
+                                    <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-espresso-900" />
                                   </div>
                                 </div>
                               );
                             })}
                           </div>
                         )}
-                      </div>
-                      <motion.button
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
-                        onClick={() => addToCart(item)}
-                        className="p-2 bg-amber-900 text-white font-semibold rounded-lg hover:bg-amber-800 transition-colors"
-                      >
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          width="24"
-                          height="24"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          className="lucide lucide-plus-icon lucide-plus"
+
+                        {/* Add to Cart Button */}
+                        <motion.button
+                          whileHover={{ scale: 1.05 }}
+                          whileTap={{ scale: 0.95 }}
+                          onClick={() => addToCart(item)}
+                          className="ml-auto p-2.5 bg-gradient-to-r from-espresso-800 to-espresso-900 text-cream-100 rounded-xl shadow-soft-sm hover:shadow-soft-md transition-all duration-300 hover:from-espresso-700 hover:to-espresso-800"
                         >
-                          <path d="M5 12h14" />
-                          <path d="M12 5v14" />
-                        </svg>
-                      </motion.button>
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="20"
+                            height="20"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.5"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          >
+                            <path d="M5 12h14" />
+                            <path d="M12 5v14" />
+                          </svg>
+                        </motion.button>
+                      </div>
                     </div>
-                  </div>
                   </motion.div>
                 ))}
               </AnimatePresence>
             </motion.div>
           </div>
         )}
+
+        {/* Load More / End Message */}
         {activeItems.length > 0 && (
-          <>
+          <div className="mt-12">
             {!loadingItems && <div ref={loadMoreRef} className="h-1" />}
+
             {loadingItems && activeItems.length > 0 && (
               <div className="py-8">
                 <LoadingSpinner />
               </div>
             )}
-              {!loadingItems &&
-                cache[activeCategoryId!]?.hasMore === false &&
-                activeItems.length > 0 && (
-                <p className="text-center text-stone-500 mt-8 py-4">
-                  {pageMeta.end[lang]}
-                </p>
+
+            {!loadingItems &&
+              cache[activeCategoryId!]?.hasMore === false &&
+              activeItems.length > 0 && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  className="text-center py-8"
+                >
+                  <div className="divider-ornament mb-4 max-w-xs mx-auto">
+                    <span className="text-brand-400">✦</span>
+                  </div>
+                  <p className="text-espresso-500 text-sm font-medium">
+                    {pageMeta.end[lang]}
+                  </p>
+                </motion.div>
               )}
-          </>
+          </div>
         )}
       </main>
 
+      {/* Floating Cart Button */}
       <FloatingCartButton ref={cartButtonRef} onClick={openCart} />
+
+      {/* Cart Modal */}
       <AnimatePresence initial={false} mode="wait">
         {isCartOpen && animationOrigin && (
           <CartModal
