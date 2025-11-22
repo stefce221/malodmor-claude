@@ -1,0 +1,32 @@
+{
+  "name": "functions",
+  "scripts": {
+    "build": "tsc",
+    "serve": "npm run build && firebase emulators:start --only functions,firestore,storage,extensions",
+    "serve:persistent": "cross-env FIREBASE_STORAGE_EMULATOR_HOST=127.0.0.1:9199 GCLOUD_PROJECT=malodmor-menu npm run build && firebase emulators:start --import=C:/Users/durgu/firebase-emulator-data --export-on-exit --only functions,firestore,storage,extensions",
+    "shell": "npm run build && firebase functions:shell",
+    "start": "npm run shell",
+    "deploy": "firebase deploy --only functions",
+    "logs": "firebase functions:log"
+  },
+  "engines": {
+    "node": "22"
+  },
+  "main": "lib/index.js",
+  "dependencies": {
+    "bcryptjs": "2.4.3",
+    "cors": "^2.8.5",
+    "cross-env": "^7.0.3",
+    "dotenv": "16.4.5",
+    "firebase-admin": "^12.0.0",
+    "firebase-functions": "^6.3.2",
+    "jsonwebtoken": "9.0.2"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/cors": "^2.8.17",
+    "@types/jsonwebtoken": "^9.0.6",
+    "typescript": "^5.3.3"
+  },
+  "private": true
+}

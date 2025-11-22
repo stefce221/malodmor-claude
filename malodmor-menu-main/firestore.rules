@@ -1,0 +1,30 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Anyone can read from the collections needed for the public menu.
+    match /groups/{groupId} {
+      allow read: if true;
+      allow write: if false; // Disallow direct writes from clients
+    }
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /items/{itemId} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /header_info/{infoId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // No one can read or write the users collection from the client.
+    // All user interaction is handled by our secure backend functions.
+    match /users/{userId} {
+      allow read, write: if false;
+    }
+  }
+}

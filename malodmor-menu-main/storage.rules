@@ -1,0 +1,16 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/storage-resize-images/o {
+    
+    // The uploads path is now private by default.
+    // Writes are only possible via a time-limited Signed URL.
+    match /uploads/{allPaths=**} {
+      // Allow public read ONLY for processed files.
+      allow read: if resource.name.matches('.*_[0-9]+x[0-9]+\\.webp$');
+
+      // Disallow all direct writes.
+      allow write: if false;
+    }
+  }
+}

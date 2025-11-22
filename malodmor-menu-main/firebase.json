@@ -1,0 +1,137 @@
+{
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "storage": {
+    "rules": "storage.rules"
+  },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "firebase-debug.log",
+        "firebase-debug.*.log",
+        ".env"
+      ],
+      "runtime": "nodejs22",
+      "region": "europe-west1"
+    }
+  ],
+  "hosting": {
+    "public": "frontend/dist",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "/login",
+        "function": "login",
+        "region": "europe-west1"
+      },
+      {
+        "source": "/verifyToken",
+        "function": "verifyToken",
+        "region": "europe-west1"
+      },
+      {
+        "source": "/getMenuInfo",
+        "function": "getMenuInfo",
+        "region": "europe-west1"
+      },
+      {
+        "source": "/saveNewGroup",
+        "function": "saveNewGroup",
+        "region": "europe-west1"
+      },
+      {
+        "source": "/editGroupStatus",
+        "function": "editGroupStatus",
+        "region": "europe-west1"
+      },
+      {
+        "source": "/editHeader",
+        "function": "editHeader",
+        "region": "europe-west1"
+      },
+      {
+        "source": "/saveNewCategory",
+        "function": "saveNewCategory",
+        "region": "europe-west1"
+      },
+      {
+        "source": "/saveNewItem",
+        "function": "saveNewItem",
+        "region": "europe-west1"
+      },
+      {
+        "source": "/editCategory",
+        "function": "editCategory",
+        "region": "europe-west1"
+      },
+      {
+        "source": "/editItem",
+        "function": "editItem",
+        "region": "europe-west1"
+      },
+      {
+        "source": "/deleteCategory/**",
+        "function": "deleteCategory",
+        "region": "europe-west1"
+      },
+      {
+        "source": "/deleteItem/**",
+        "function": "deleteItem",
+        "region": "europe-west1"
+      },
+      {
+        "source": "/deleteGroup/**",
+        "function": "deleteGroup",
+        "region": "europe-west1"
+      },
+      {
+        "source": "/updateDocumentsOrder",
+        "function": "updateDocumentsOrder",
+        "region": "europe-west1"
+      },
+      {
+        "source": "/getHomeInfo",
+        "function": "getHomeInfo",
+        "region": "europe-west1"
+      },
+      {
+        "source": "/getItemsForCategory/**",
+        "function": "getItemsForCategory",
+        "region": "europe-west1"
+      },
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  },
+  "emulators": {
+    "firestore": {
+      "port": 8081
+    },
+    "ui": {
+      "enabled": true,
+      "port": 4001
+    },
+    "functions": {
+      "port": 5001
+    },
+    "storage": {
+      "port": 9199
+    },
+    "extensions": {}
+  },
+  "extensions": {
+    "storage-resize-images": "firebase/storage-resize-images@0.2.9"
+  }
+}
